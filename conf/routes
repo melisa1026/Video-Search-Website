@@ -1,0 +1,25 @@
+# Routes
+# This file defines all application routes (Higher priority routes first)
+# ~~~~
+
+# Route for the home page with header, search bar and button to search
+GET     /                            controllers.AppController.index
+
+# Route for the search functionality, with an optional searchTerm parameter
+GET     /search                      controllers.AppController.search(searchTerm: String ?= "", request: Request)
+
+# Route for displaying the profile of a channel based on its channelId
+GET     /channel/:channelId          controllers.AppController.profile(channelId: String)
+
+# Route for displaying word statistics for a given searchTerm
+GET     /stats/:searchTerm           controllers.AppController.wordStats(searchTerm: String)
+
+GET     /tagsPage/:videoId           controllers.AppController.tagsPage(videoId: String)
+
+GET     /relatedVideos/:tag          controllers.AppController.fetchRelatedVideos(tag: String)
+
+GET     /ws                          controllers.AppController.webSocket
+
+GET     /assets/*file        controllers.Assets.versioned(path="/public", file: Asset)
+
+

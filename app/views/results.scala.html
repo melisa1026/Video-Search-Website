@@ -1,0 +1,179 @@
+@import play.twirl.api.Html
+@(queries: List[models.Query])
+
+<!--
+    This HTML template renders the search results page for the YT Lytics application.
+    It displays the search term, a summary of the search, and a list of video results.
+    The template uses Play Framework's Scala template engine.
+-->
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <title>Search Results</title>
+    <style>
+        /* Base styling for the body */
+        body {
+            font-family: Arial, sans-serif;
+            background-color: #fff;
+            color: #333;
+            margin: 0;
+            padding: 0;
+            line-height: 1.5;
+            font-size: 0.9em;
+        }
+        /* Styling for the main heading */
+        h1 {
+            color: #282828;
+            text-align: center;
+            padding: 20px 0;
+            margin: 0;
+            font-size: 1.8em;
+        }
+        /* Styling for the subheading */
+        h2 {
+            color: #282828;
+            font-size: 1.2em;
+            text-align: center;
+            margin: 15px 0;
+        }
+        /* Container styling */
+        .container {
+            max-width: 850px;
+            margin: auto;
+            padding: 15px;
+        }
+        /* Styling for the search bar */
+        .search-bar {
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            margin-bottom: 20px;
+        }
+        /* Styling for the search input field */
+        .search-bar input[type="text"] {
+            width: 60%;
+            padding: 8px 12px;
+            font-size: 0.95em;
+            border: 1px solid #ccc;
+            border-radius: 20px 0 0 20px; /* Rounded corners */
+            border-right: none;
+            outline: none;
+        }
+        /* Styling for the search button */
+        .search-bar button {
+            padding: 8px 16px;
+            font-size: 0.95em;
+            color: white;
+            background-color: #CC0000; /* YouTube red */
+            border: none;
+            border-radius: 0 20px 20px 0; /* Rounded corners */
+            cursor: pointer;
+            transition: background-color 0.3s;
+        }
+        /* Hover effect for the search button */
+        .search-bar button:hover {
+            background-color: #FF0000;
+        }
+        /* Styling for the video list */
+        .video-list {
+            list-style-type: none;
+            padding: 0;
+            margin-top: 20px;
+        }
+        /* Styling for each video item */
+        .video-item {
+            display: flex;
+            align-items: flex-start;
+            margin-bottom: 20px;
+            border-bottom: 1px solid #e0e0e0;
+            padding-bottom: 12px;
+        }
+        /* Styling for the video thumbnail */
+        .thumbnail {
+            width: 120px;
+            height: auto;
+            margin-right: 20px;
+            border-radius: 4px;
+        }
+        /* Styling for the video details */
+        .video-details {
+            flex: 1;
+            font-size: 0.9em;
+        }
+        /* Styling for labels */
+        .label {
+            font-weight: bold;
+            color: #000;
+        }
+        /* Styling for video info links */
+        .video-info a {
+            color: #065fd4; /* YouTube link color */
+            text-decoration: none;
+            font-weight: bold;
+        }
+        /* Hover effect for video info links */
+        .video-info a:hover {
+            text-decoration: underline;
+        }
+        /* Styling for video stats */
+        .video-stats {
+            font-size: 0.85em;
+            color: #606060;
+            margin-top: 5px;
+        }
+        /* Styling for video stats links */
+        .video-stats a {
+            color: #065fd4;
+            text-decoration: none;
+            font-weight: bold;
+        }
+        /* Hover effect for video stats links */
+        .video-stats a:hover {
+            color: #003399;
+        }
+        /* Styling for the search summary */
+        .search-summary p {
+            font-size: 0.85em;
+            text-align: center;
+            color: #606060;
+        }
+
+        .hashtag {
+            color: #007BFF; /* Customize the color */
+            text-decoration: none; /* Remove underline */
+            font-weight: bold; /* Make the text bold */
+            margin-right: 5px; /* Add some space between hash tags */
+        }
+
+        .hashtag:hover {
+            text-decoration: underline; /* Underline the hash tag on hover */
+        }
+    </style>
+
+</head>
+<body>
+<div class="container">
+    <h1>Welcome to YT Lytics</h1>
+
+    <!-- Search Bar -->
+    <div class="search-bar">
+        <form action="@routes.AppController.search()" method="GET">
+                <!-- Input field for search terms -->
+            <input type="text" name="searchTerm" placeholder="Enter search terms" required>
+                <!-- Submit button for the search form -->
+            <button type="submit">Go!</button>
+        </form>
+    </div>
+
+    <!-- Query Results -->
+    <ul class="video-list">
+    @for((query, index) <- queries.zipWithIndex) {
+        <li class="video-item">
+            @views.html.query(query.getName(), query.getVideos(), query.getSentiment())
+        </li>
+    }
+    </ul>
+
+</div>
+</body>
+</html>

@@ -1,0 +1,348 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <title>Welcome to YT Lytics</title>
+  <style>
+    body {
+      font-family: Arial, sans-serif;
+      background-color: #fff;
+      color: #333;
+      margin: 0;
+      padding: 0;
+      line-height: 1.5;
+      font-size: 0.9em;
+    }
+    /* Styling for the main heading */
+    h1 {
+      color: #282828;
+      text-align: center;
+      padding: 20px 0;
+      margin: 0;
+      font-size: 1.8em;
+    }
+    /* Styling for the subheading */
+    h2 {
+      color: #282828;
+      font-size: 1.2em;
+      text-align: center;
+      margin: 15px 0;
+    }
+    /* Container styling */
+    .container {
+      max-width: 850px;
+      margin: auto;
+      padding: 15px;
+    }
+    /* Styling for the search bar */
+    .search-bar {
+      display: flex;
+      justify-content: center;
+      align-items: center;
+      margin-bottom: 20px;
+    }
+    /* Styling for the search input field */
+    .search-bar input[type="text"] {
+      width: 60%;
+      padding: 8px 12px;
+      font-size: 0.95em;
+      border: 1px solid #ccc;
+      border-radius: 20px 0 0 20px; /* Rounded corners */
+      border-right: none;
+      outline: none;
+    }
+    /* Styling for the search button */
+    .search-bar button {
+      padding: 8px 16px;
+      font-size: 0.95em;
+      color: white;
+      background-color: #CC0000; /* YouTube red */
+      border: none;
+      border-radius: 0 20px 20px 0; /* Rounded corners */
+      cursor: pointer;
+      transition: background-color 0.3s;
+    }
+    /* Hover effect for the search button */
+    .search-bar button:hover {
+      background-color: #FF0000;
+    }
+    /* Styling for the video list */
+    .video-list {
+      list-style-type: none;
+      padding: 0;
+      margin-top: 20px;
+    }
+    /* Styling for each video item */
+    .video-item {
+      display: flex;
+      align-items: flex-start;
+      margin-bottom: 20px;
+      border-bottom: 1px solid #e0e0e0;
+      padding-bottom: 12px;
+    }
+    /* Styling for the video thumbnail */
+    .thumbnail {
+      width: 120px;
+      height: auto;
+      margin-right: 20px;
+      border-radius: 4px;
+    }
+    /* Styling for the video details */
+    .video-details {
+      flex: 1;
+      font-size: 0.9em;
+    }
+    /* Styling for labels */
+    .label {
+      font-weight: bold;
+      color: #000;
+    }
+    /* Styling for video info links */
+    .video-info a {
+      color: #065fd4; /* YouTube link color */
+      text-decoration: none;
+      font-weight: bold;
+    }
+    /* Hover effect for video info links */
+    .video-info a:hover {
+      text-decoration: underline;
+    }
+    /* Styling for video stats */
+    .video-stats {
+      font-size: 0.85em;
+      color: #606060;
+      margin-top: 5px;
+    }
+    /* Styling for video stats links */
+    .video-stats a {
+      color: #065fd4;
+      text-decoration: none;
+      font-weight: bold;
+    }
+    /* Hover effect for video stats links */
+    .video-stats a:hover {
+      color: #003399;
+    }
+    /* Styling for the search summary */
+    .search-summary p {
+      font-size: 0.85em;
+      text-align: center;
+      color: #606060;
+    }
+
+    .hashtag {
+      color: #007BFF; /* Customize the color */
+      text-decoration: none; /* Remove underline */
+      font-weight: bold; /* Make the text bold */
+      margin-right: 5px; /* Add some space between hash tags */
+    }
+
+    .hashtag:hover {
+      text-decoration: underline; /* Underline the hash tag on hover */
+    }
+  </style>
+</head>
+<body>
+
+<div class="container">
+  <!-- Search bar -->
+  <h1 style="font-weight: bold;">Welcome to YT Lytics</h1>
+
+  <!-- Search Bar -->
+  <div class="search-bar">
+    <form id="search-form">
+      <input type="text" id="search-input" placeholder="Enter search terms" required>
+      <button type="submit">Go!</button>
+    </form>
+  </div>
+
+  <!-- Status display -->
+  <p id="status" style="text-align: center; color: grey;">Disconnected</p>
+
+  <!-- Results section -->
+  <div id="results">
+    <p>Search Results :</p>
+    <ul class="query-list">
+      <!-- Dynamic search results will be added here -->
+    </ul>
+  </div>
+</div>
+
+
+<script>
+
+  document.addEventListener("DOMContentLoaded", () => {
+    const statusEl = document.getElementById("status");
+    const resultsContainer = document.querySelector(".video-list"); // Target the <ul> element
+    const queryListContainer = document.querySelector(".query-list");const searchForm = document.getElementById("search-form");
+    const searchInput = document.getElementById("search-input");
+    const tagsPageUrlTemplate = '@routes.AppController.tagsPage("VIDEO_ID")'; // Placeholder URL for tagsPage
+    const statsPageUrlTemplate = '@routes.AppController.wordStats("SEARCH_TERM")'; // Placeholder URL for tagsPage
+
+
+    // Establish WebSocket connection
+    const socket = new WebSocket("ws://localhost:9000/ws");
+
+    socket.onopen = () => {
+      statusEl.textContent = "Connected";
+      statusEl.style.color = "green";
+      console.log("WebSocket connected");
+    };
+
+    socket.onmessage = (event) => {
+      console.log("Message received from server:", event.data);
+      const data = JSON.parse(event.data);
+
+      // Add new search result to the results container
+      const resultId = `result-${data.videoId}`;
+      if (data.type === 'initialResults') {
+        // Handle initial results
+        data.videos.forEach(video => {
+          appendVideoResult(video);
+        });
+      } else if (data.type === 'newResult') {
+        // Handle new result
+        appendVideoResult(data.video);
+      } else if (data.type === 'newQuery') {
+        // Handle a new query (this is a new query object passed from the server)
+
+        const query = {
+          searchTerm: data.searchTerm,
+          sentiment: data.sentiment,
+          videos: data.videos.map(video => ({
+            title: video.title,
+            url: video.url,
+            id: video.id,
+            description: video.description,
+            channelUrl: video.channelUrl,
+            channelTitle: video.channelTitle
+          }))
+        };
+
+        appendQueryResult(query);
+      } else if (data.type === 'updatedQuery') {
+        // Handle a new query (this is a new query object passed from the server)
+
+        const query = {
+          searchTerm: data.searchTerm,
+          sentiment: data.sentiment,
+          videos: data.videos.map(video => ({
+            title: video.title,
+            url: video.url,
+            id: video.id,
+            description: video.description,
+            channelUrl: video.channelUrl,
+            channelTitle: video.channelTitle
+          }))
+        };
+
+        replaceVideos(query);
+      }
+      else {
+        Console.log("Message not recognized");
+      }
+    };
+
+    function appendQueryResult(query) {
+
+      console.log("appending videos");
+      // if there are already 10 results, remove one
+      if(queryListContainer!= null && queryListContainer.children.length > 10) {
+        console.log("removing oldest item");
+        queryListContainer.removeChild(queryListContainer.lastElementChild)
+      }
+
+
+      // Replace the placeholder in the URL template with the actual video ID
+      const statsPageUrl = statsPageUrlTemplate.replace("SEARCH_TERM", query.searchTerm);
+
+      const queryItem = document.createElement("li");
+      queryItem.className = "query-item";
+      queryItem.id = query.searchTerm;
+      queryItem.innerHTML = `
+          <div class="search-summary">
+                <h2>Search terms:  ${query.searchTerm} ${query.sentiment} </h2>
+                <p class="video-stats">
+                Flesch-Kincaid Grade Level Avg.= ##, Flesch Reading Ease Score Avg.= ##.
+                <a href="${statsPageUrl}" class="link" target="_blank">More stats</a>
+                </p>
+            </div>
+        <p><strong>Search Term:</strong> ${query.searchTerm}</p>
+        <ul>
+          ${query.videos.map(video => {
+        // Replace the placeholder in the URL template with the actual video ID
+        const tagsPageUrl = tagsPageUrlTemplate.replace("VIDEO_ID", video.id);
+
+        return `
+              <li class="video-item">
+                <div>
+                  <p class="video-info">
+                    <span class="label">Title:</span>
+                    <a id="${video.id}" href="${video.url}" target="_blank" class="link">${video.title}</a>,
+                    <span class="label">Channel:</span>
+                    <a href="${video.channelUrl}" target="_blank" class="link">${video.channelTitle}</a>,
+                    <span class="label">Description: ${video.description}</span>
+                  </p>
+                  <p class="video-stats">
+                    <a href="${tagsPageUrl}" class="link">Tags</a>
+                  </p>
+                </div>
+              </li>
+            `;
+      }).join('')}
+        </ul>
+      `;
+
+      queryListContainer.insertBefore(queryItem, queryListContainer.firstChild);
+
+    }
+
+    // this function replaces videos when new ones are found
+    function replaceVideos(query)
+    {
+      // first it will just remove the old results
+      const item = document.getElementById(query.searchTerm);
+      if (item) {
+        item.remove();
+        console.log(`${query.searchTerm} removed`);
+      } else {
+        console.log(`Did not find ${query.searchTerm}`);
+      }
+
+      // then it just adds them again
+      appendQueryResult(query);
+    }
+
+    socket.onclose = () => {
+      statusEl.textContent = "Disconnected";
+      statusEl.style.color = "red";
+      console.log("WebSocket closed");
+    };
+
+    socket.onerror = (error) => {
+      console.error("WebSocket error:", error);
+    };
+
+    // Handle form submission
+    searchForm.addEventListener("submit", (event) => {
+      event.preventDefault();
+      const query = searchInput.value.trim();
+      if (query) {
+        // Clear previous results
+        if(resultsContainer != null)
+          resultsContainer.innerHTML = "";
+
+        // Send search query to WebSocket
+        if (socket.readyState === WebSocket.OPEN) {
+          socket.send(JSON.stringify({ query }));
+          console.log("Search query sent:", query);
+        } else {
+          alert("WebSocket connection is not established.");
+        }
+      }
+    });
+  });
+</script>
+
+</body>
+</html>

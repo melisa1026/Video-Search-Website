@@ -1,0 +1,52 @@
+@(searchTerm: String, videos: List[models.Video], sentiment: String)
+
+<!--
+    This HTML template renders a single query from the search results pag.
+    It displays the search term, a summary of the search, and a list of video results.
+    The template uses Play Framework's Scala template engine.
+-->
+
+<html lang="en">
+    <head>
+        <meta charset="UTF-8">
+        <title>Query</title>
+    </head>
+    <body>
+
+        <div class="container">
+
+            <!-- Search Summary -->
+            <div class="search-summary">
+                <h2>Search terms: @searchTerm @sentiment</h2>
+                <p class="video-stats">
+                Flesch-Kincaid Grade Level Avg.= ##, Flesch Reading Ease Score Avg.= ##.
+                    <a href="@routes.AppController.wordStats(searchTerm)" class="link">More stats</a>
+                </p>
+            </div>
+
+            <!-- Video Results -->
+            <ul class="query-list">
+            @for((video, index) <- videos.zipWithIndex) {
+                <li class="video-item">
+                    <div class="video-details">
+                        <p class="video-info">
+                            @{index + 1}. <span class="label">Title:</span> <a id="@video.getId()" href="@video.getVideoUrl()" target="_blank" class="link">@Html(video.getTitle())</a>,
+                            <span class="label">Channel:</span>
+                            <a href="@video.getChannelUrl()" target="_blank" class="link">@Html(video.getChannelTitle())</a>,
+                            <span class="label">Description:</span> @video.getDescription()
+                        </p>
+                        <p class="video-stats">
+@*                            Flesch-Kincaid Grade Level = ##, Flesch Reading Ease Score = ##.*@
+                            <a href="@routes.AppController.tagsPage(video.getId())" class="link">Tags</a>
+
+                        </p>
+                    </div>
+                    <img src="@video.getThumbnailUrl()" alt="Thumbnail for @video.getTitle()" class="thumbnail"/>
+                </li>
+            }
+            </ul>
+
+        </div>
+
+    </body>
+</html>

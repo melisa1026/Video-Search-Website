@@ -1,0 +1,17 @@
+@()
+
+<!--
+    This HTML template renders the header section of the YT Lytics application.
+    It includes a welcome message and a search bar for users to enter search terms.
+-->
+<div class="container">
+    <h1 style="font-weight: bold;">Welcome to YT Lytics</h1>
+
+    <!-- Search Bar -->
+    <div class="search-bar">
+        <form action="@routes.AppController.search()" method="GET">
+            <input type="text" name="searchTerm" placeholder="Enter search terms" required>
+            <button type="submit">Go!</button>
+        </form>
+    </div>
+</div>

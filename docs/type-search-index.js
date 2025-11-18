@@ -1,0 +1,1 @@
+typeSearchIndex = [{"l":"All Classes","url":"allclasses-index.html"},{"p":"controllers","l":"AppController"},{"p":"models","l":"Channel"},{"p":"models","l":"Query"},{"p":"models","l":"Sentiment"},{"p":"models","l":"UserSearches"},{"p":"models","l":"Video"},{"p":"services","l":"YouTubeService"}]

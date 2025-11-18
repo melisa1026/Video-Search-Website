@@ -1,0 +1,13 @@
+@(videos: List[models.Video])
+
+<ul class="video-list">
+    @for(video <- videos) {
+        <li class="video-item">
+            <div class="video-details">
+                <h4><a href="@video.getVideoUrl()" target="_blank">@video.getTitle()</a></h4>
+                <p>Channel: <a href="@video.getChannelUrl()" target="_blank">@video.getChannelTitle()</a></p>
+                <img src="@video.getThumbnailUrl()" alt="Thumbnail for @video.getTitle()" class="thumbnail"/>
+            </div>
+        </li>
+    }
+</ul>

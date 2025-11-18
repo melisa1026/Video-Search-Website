@@ -1,0 +1,101 @@
+@(searchTerm: String, wordStats: List[(String, Long)])
+
+
+<!--
+    This HTML template renders the word statistics page for a given search term in the YT Lytics application.
+    It displays the search term and a list of words with their corresponding frequencies.
+    The template uses Play Framework's Scala template engine.
+-->
+
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <title>Word Stats for "@searchTerm"</title>
+    <style>
+        /* Base styling for the body */
+        body {
+            font-family: Arial, sans-serif;
+            background-color: #fff;
+            color: #333;
+            margin: 0;
+            padding: 0;
+            line-height: 1.5;
+            font-size: 0.9em;
+        }
+        /* Styling for the main heading */
+        h1 {
+            color: #333;
+            text-align: center;
+            padding: 15px 20px;
+            margin: 0 auto 20px;
+            font-size: 1.8em;
+            background-color: #f1f1f1; /* Light background highlight */
+            border-radius: 8px; /* Soft rounded corners */
+            width: fit-content; /* Content width only */
+            font-weight: normal;
+            display: block; /* Center the heading by block display */
+        }
+        /* Container styling */
+        .container {
+            max-width: 850px;
+            margin: auto;
+            padding: 15px;
+            text-align: center; /* Center-align the content */
+        }
+        /* Styling for the search summary */
+        .search-summary {
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            margin-bottom: 20px;
+            background-color: #f1f1f1;
+            padding: 10px 20px;
+            border-radius: 25px; /* Rounded container */
+        }
+        /* Styling for the search summary heading */
+        .search-summary h2 {
+            font-size: 1em;
+            color: #333;
+        }
+        /* Styling for the word list */
+        .word-list {
+            margin-top: 20px;
+            padding: 0 15px;
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(150px, 1fr));
+            gap: 10px;
+        }
+        /* Styling for each word item */
+        .word-item {
+            font-size: 0.9em;
+            padding: 8px 12px;
+            background-color: #f9f9f9;
+            border: 1px solid #ddd;
+            border-radius: 8px; /* Rounded word stats */
+            color: #333;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+        /* Styling for the word text */
+        .word-item strong {
+            color: #CC0000; /* YouTube-inspired red for words, unbolded */
+            font-weight: normal;
+        }
+    </style>
+
+</head>
+<body>
+<div class="container">
+    <h1>Word Stats for "@searchTerm"</h1>
+    <div class="word-list">
+            <!-- Loop through the wordStats list and display each word and its frequency -->
+        @for((word, frequency) <- wordStats) {
+        <div class="word-item">
+            <strong>@word:</strong> @frequency
+        </div>
+        }
+    </div>
+</div>
+</body>
+</html>
